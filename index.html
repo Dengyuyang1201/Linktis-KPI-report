@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linktis Supplier Integrated Assessment Report (Part 5)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f8fafc;color:#1e293b;line-height:1.6}
+.container{max-width:1200px;margin:0 auto;padding:32px 24px}
+header{background:#0f172a;color:#fff;padding:40px 32px;border-radius:12px;margin-bottom:28px}
+header h1{font-size:28px;font-weight:600;letter-spacing:-0.3px}
+header .meta{color:#94a3b8;font-size:14px;margin-top:10px}
+.scoreboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:28px}
+.score-card-big{background:#fff;padding:28px;border-radius:10px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.04);text-align:center}
+.score-card-big .label{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;font-weight:700}
+.score-card-big .value{font-size:42px;font-weight:700;margin-top:8px}
+.score-good{color:#16a34a}
+.score-warn{color:#D97706}
+.score-bad{color:#DC2626}
+.score-card-big .sub{font-size:13px;color:#64748b;margin-top:6px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px}
+.kpi-card{background:#fff;padding:18px;border-radius:10px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.04);text-align:center}
+.kpi-card .label{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;font-weight:700}
+.kpi-card .value{font-size:22px;font-weight:700;color:#0f172a;margin-top:6px}
+.kpi-card .sub{font-size:11px;color:#64748b;margin-top:3px}
+.section{background:#fff;padding:28px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.section h2{font-size:18px;font-weight:600;color:#0f172a;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid #e2e8f0}
+.section h3{font-size:15px;font-weight:600;color:#334155;margin-bottom:14px;margin-top:18px}
+.subsection-title{font-size:20px;font-weight:700;color:#0f172a;margin:32px 0 16px;padding-bottom:8px;border-bottom:3px solid #2563EB}
+.chart-box{position:relative;height:320px;margin-bottom:12px}
+.chart-box-small{position:relative;height:260px;margin-bottom:10px}
+.insight{font-size:13px;color:#475569;background:#f1f5f9;padding:12px 16px;border-radius:8px;border-left:3px solid #2563EB;margin-bottom:10px}
+.insight-red{border-left-color:#DC2626}
+.insight-amber{border-left-color:#D97706}
+.insight-green{border-left-color:#16a34a}
+.insight strong{color:#0f172a}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+th,td{padding:9px 10px;text-align:center;border-bottom:1px solid #e2e8f0}
+th{background:#f8fafc;font-weight:600;color:#475569;font-size:11px;text-transform:uppercase}
+tr:hover{background:#f8fafc}
+.text-left{text-align:left}
+.text-right{text-align:right}
+.rate-cell{padding:3px 8px;border-radius:4px;font-weight:600;font-size:12px}
+.bg-green{background:#d1fae5;color:#065f46}
+.bg-amber{background:#fef3c7;color:#92400e}
+.bg-red{background:#fee2e2;color:#991b1b}
+.mom-cell{font-weight:600}
+.positive{color:#16a34a}
+.negative{color:#DC2626}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-green{background:#d1fae5;color:#065f46}
+.badge-amber{background:#fef3c7;color:#92400e}
+.rule-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:10px;font-size:13px}
+.rule-box strong{color:#0f172a}
+
+.editor-bar{position:fixed;top:0;left:0;right:0;background:#0f172a;color:#fff;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.editor-bar .title{font-size:14px;font-weight:600}
+.editor-bar .btns{display:flex;gap:10px}
+.editor-bar button{padding:6px 16px;border-radius:6px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.editor-bar .btn-primary{background:#2563EB;color:#fff}
+.editor-bar .btn-success{background:#059669;color:#fff}
+.editor-bar .btn-ghost{background:rgba(255,255,255,0.1);color:#fff}
+.editor-bar button:hover{opacity:.85}
+.panel{display:none;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:24px;margin-bottom:20px;box-shadow:0 4px 12px rgba(0,0,0,0.08);max-height:85vh;overflow-y:auto}
+.panel.active{display:block}
+.panel h2{font-size:16px;font-weight:600;margin-bottom:14px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:8px}
+.panel .field{margin-bottom:10px}
+.panel .field label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:3px}
+.panel .field textarea{width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;font-family:inherit;resize:vertical;min-height:50px;line-height:1.4}
+.panel .field textarea:focus{outline:none;border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.panel .field input[type="text"]{width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;font-family:inherit}
+.panel .field input[type="text"]:focus{outline:none;border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.editor-section{background:#f8fafc;padding:14px;border-radius:8px;border:1px solid #e2e8f0}
+.editor-section h3{font-size:13px;font-weight:600;color:#334155;margin-bottom:10px;margin-top:0}
+body.has-editor-bar{padding-top:52px}
+</style>
+</head>
+<body>
+
+<div class="editor-bar" id="editorBar">
+  <div class="title">Linktis Supplier Integrated Assessment (Part 5)</div>
+  <div class="btns">
+    <button class="btn-ghost" id="btnToggleEditor" onclick="toggleEditor()">Open Editor</button>
+    <button class="btn-primary" id="btnApply" onclick="applyChanges()" style="display:none">Apply Changes</button>
+    <button class="btn-success" onclick="downloadReport()">Download Report</button>
+  </div>
+</div>
+
+<script>
+window.REPORT_CONFIG = {
+  reportTitle: "Linktis Supplier Integrated Assessment Report",
+  reportMeta: "Analysis Period: Jan 2026 – Apr 2026 | Data Cutoff: Departure site ETA | Report Date: 2026-05-28",
+  executiveSummary: "Linktis exhibited significant scale volatility and sharply divergent service quality during Q1 2026. Operationally, volume peaked at 332 bookings in March before collapsing to 227 in April (-31.6% MoM), suggesting a seasonal pulse rather than structural demand growth. On the KPI front, BE Linehaul is the clear benchmark across all five indicators (composite score 100), while EU External Order is the most critical risk area (composite score 66, with departure on-time rate at only 61.4%). LGG LH Self Business sits in the middle (composite score 74) but faces dual pressure from high unit cost (EUR 1,818) and extreme volatility (+75% then -61.2%).",
+  part1: {
+    overallInsight: "Q1 2026 shows a pronounced 'M-shaped' pattern: steady January-February (247 bookings/month), a March peak of 332 bookings (+34.4% MoM), followed by a sharp April retreat to 227 bookings (-31.6% MoM). The steep swing at the Q1-Q2 boundary warrants investigation into whether the March spike was driven by one-off replenishment or seasonal factors.",
+    monthlyInsights: [
+      { title: "Jan 2026 — Baseline Month: ", text: "Total 247 bookings, with BE accounting for 72% (179 trucks) as the dominant segment, and EU (43) plus LGG (25) providing supplementary volume. Overall activity sits at typical early-year levels.", className: "insight-green" },
+      { title: "Feb 2026 — Flat Total, Shifting Mix: ", text: "Total remains at 247 bookings, but internal composition shifts noticeably: BE drops 12 trucks (-6.7% MoM), while EU and LGG grow 21% and 12% respectively, effectively offsetting the BE decline.", className: "" },
+      { title: "Mar 2026 — Universal Surge: ", text: "Volume surges to 332 bookings (+34.4% MoM), with all three segments rising. BE adds 51 trucks (+30.5%), EU adds 13 (+25.0%), and LGG jumps 21 trucks (+75.0%) — LGG is the biggest swing factor despite representing only 11% of volume.", className: "insight-amber" },
+      { title: "Apr 2026 — Rapid Pullback: ", text: "Volume plummets back to 227 bookings (-31.6% MoM), nearly returning to January levels. BE collapses by 67 trucks (-30.7%), LGG crashes by 30 trucks (-61.2%), with only EU showing relative resilience (-12.3%).", className: "insight-red" }
+    ],
+    projectInsights: {
+      be: "BE Linehaul is the volume backbone, accounting for 68% of bookings with the lowest unit cost (EUR 908). Q1 averages 188 bookings/month, peaking at 218 in March (+30.5% MoM) before falling back to 151 in April (-30.7% MoM).",
+      eu: "EU External Order shows a steady upward trajectory: 43 → 52 → 65 → 57. Despite a 12.3% MoM pullback in April, the overall trend is positive and the cost structure (EUR 1,000/truck) remains healthy.",
+      lgg: "LGG LH Self Business is the most volatile segment: surging 75% to 49 bookings in March, then collapsing 61.2% to 19 in April. At EUR 1,818 per truck — double BE's unit cost — the combination of high cost and high volatility represents a significant profit-erosion risk."
+    },
+    keyInsights: [
+      { title: "BE Linehaul — Volume Foundation: ", text: "Accounting for 68% of volume at the lowest unit cost (EUR 908), BE is the absolute profit anchor. However, the violent +/-30% swing in March-April exposes a mismatch between capacity planning and demand forecasting. A monthly rolling forecast mechanism is recommended.", className: "insight-green" },
+      { title: "EU External Order — Steady Growth: ", text: "Steady month-on-month growth (43→52→65→57) with a healthy unit cost of EUR 1,000 makes this segment the best candidate for a framework contract lock-in.", className: "insight-green" },
+      { title: "LGG LH Self Business — Dual Risk of High Cost + High Volatility: ", text: "At EUR 1,818 per truck — double BE's cost — the extreme swing (+75% then -61.2%) creates major challenges for capacity procurement and cost budgeting. An evaluation of whether to continue self-operating or shift to outsourced brokerage is recommended.", className: "insight-red" },
+      { title: "Q1 Overall — Seasonal or Structural? ", text: "The March peak followed by a rapid April collapse (-31.6%) aligns more with seasonal pre-positioning (e.g., Easter inventory build) than structural demand growth. H2 procurement negotiations should avoid capacity locks based on March volumes; a 'base volume + flexible pool' pricing model is advised.", className: "insight-amber" }
+    ],
+    trendSummary: { be: "Severe volatility (M-shaped)", eu: "Rise then modest retreat (March peak)", lgg: "High volatility (surge then crash)", total: "M-shaped fluctuation (peak then collapse)" }
+  },
+  part2: {
+    overallInsight: "Q1 2026 KPI performance is sharply polarized: BE Linehaul excels across all five indicators (95%+), representing Linktis's core competitive strength. EU External Order shows severe weakness in departure on-time rate (66% in March, 61% in April), making it the biggest短板. LGG LH Self Business is mid-tier overall, but its departure feedback on-time rate (84.3%) sits below the safety threshold.",
+    indicatorInsights: [
+      { title: "Indicator 1 — On-time Arrival Rate", insight: "Overall on-time arrival rate of 96.7% is healthy, but EU External Order shows a declining trend (93.0% → 96.2% → 90.8% → 87.7%), breaching the 90% alert line in April. BE Linehaul remains rock-solid at 99%+, while LGG slips from 100% to 94.7% over the quarter.", keyFinding: "BE is the anchor of on-time arrival performance (99%+). EU is the primary risk — an 87.7% arrival rate in April means roughly 1 in 8 pickups is delayed, directly impacting downstream departure and delivery schedules." },
+      { title: "Indicator 2 — Departure On-time Rate", insight: "Overall departure on-time rate of 93.1% is the weakest among all five KPIs. EU External Order shows severe deterioration: sliding from 81.4% in January to 61.4% in April, a cumulative 20-percentage-point decline that constitutes an operational-level risk.", keyFinding: "EU's departure on-time rate of 61.4% is the most dangerous signal in this report: nearly 4 out of 10 trucks depart late. Combined with Part 1's finding that EU is the 'steadily growing' segment, this 'volume up, quality down' dynamic means scale expansion is actively eroding service quality." },
+      { title: "Indicator 3 — Delivery On-time Rate", insight: "Overall delivery on-time rate of 96.7% is strong. BE Linehaul consistently operates in the 98-100% range. EU External Order is volatile (83.7% → 88.5% → 96.9% → 84.2%), peaking in March before falling back in April. LGG maintains an excellent 95-100% range.", keyFinding: "Delivery on-time performance is healthy overall (96.7%), but EU's 'roller-coaster' pattern (84% → 97% → 84%) indicates unstable last-mile delivery capability, likely tied to route planning or final-leg resource allocation." },
+      { title: "Indicator 4 — Departure Feedback On-time Rate", insight: "Overall departure feedback rate of 94.8%. BE Linehaul is excellent (99.7%) with near-zero omissions. EU External Order and LGG LH Self Business are both at 84.3%, meaning 15%+ of departure confirmations are delayed or missing — impacting customer visibility and settlement workflows.", keyFinding: "EU and LGG share the same 84.3% feedback rate, but EU's departure on-time rate is far worse (61.4% vs 89.5%). This means EU customers may experience both late departures AND poor visibility into where their shipment is." },
+      { title: "Indicator 5 — Delivery Feedback On-time Rate", insight: "Overall delivery feedback rate of 97.8% is the best-performing indicator. BE Linehaul is near-perfect (99.6%), EU External Order is 96.3%, and LGG LH Self Business is 90.1%. While 90.1% appears acceptable, the 10-percentage-point gap versus BE leaves room for improvement.", keyFinding: "Delivery feedback is strong overall (97.8%), indicating Linktis performs well on post-delivery information closure. However, LGG's 90.1% should be improved — for high-unit-cost business (EUR 1,818/truck), customers typically expect information transparency comparable to price competitiveness." }
+    ],
+    assessment: {
+      be: "BE Linehaul excels across all five KPI indicators, representing Linktis's core competitive strength. Its near-perfect departure and delivery on-time rates demonstrate mature, stable trunk-line operations. Recommendation: maintain current operational standards and systematize BE's management practices for replication to EU and LGG.",
+      eu: "EU External Order is the weakest-performing segment by KPI, with departure on-time rate (61.4%) and departure feedback rate (84.3%) both in the danger zone. Given this segment's volume growth trend (43 → 65 bookings), this 'volume up, quality down' dynamic demands an immediate operational audit focusing on root causes of departure delays (vehicle dispatch, loading efficiency, or customs/cross-border procedures).",
+      lgg: "LGG LH Self Business is mid-tier overall, with acceptable delivery on-time and delivery feedback rates, but departure feedback rate (84.3%) is as low as EU's. Combined with high unit cost and extreme volatility from Part 1, a thorough ROI evaluation of this segment is recommended — particularly whether the low feedback rate is affecting customer satisfaction.",
+      total: "Linktis's overall KPI profile is 'one strong, two weak': BE is the quality benchmark, EU is the highest risk, and LGG requires stability focus. From an operational priority perspective, EU's departure on-time rate (61.4%) is the most urgent improvement target; from a customer-experience perspective, EU and LGG's feedback on-time rates (84.3%) need mandatory SLA enforcement."
+    }
+  },
+  part3: {
+    designLogic: "This scoring framework follows three core principles: (1) Consistency: all five indicators use a unified 100-point maximum with tiered deductions; (2) Category differentiation: transport-fulfillment indicators (arrival/departure/delivery) use moderate thresholds since they are affected by external factors, while information-feedback indicators use stricter thresholds since they are purely process-driven and should theoretically approach 100%; (3) Incentive alignment: tier lines are calibrated against Linktis's actual performance to ensure top performers earn high scores while laggards have clear improvement headroom.",
+    assessment: {
+      be: "BE Linehaul scores near-perfect across all five indicators (100/100/100 on transport fulfillment, 100/100 on information feedback), yielding a composite weighted score approaching the maximum. This demonstrates exceptionally mature operations management and makes BE an internal benchmark for Linktis — its dispatch workflows and information systems should be replicated to EU and LGG.",
+      eu: "EU External Order is the lowest-scoring segment (composite 66): Departure On-time scores only 60 points (with some months at 0), and Departure Feedback scores 0. While Arrival (80 points) and Delivery Feedback (90 points) are acceptable, the severe shortfall in departure execution drags down overall performance. This corroborates Part 2's finding that scale expansion has materially eroded service quality.",
+      lgg: "LGG LH Self Business is mid-tier overall (composite 74): transport fulfillment scores 80/80/90, while information feedback scores 60 on Delivery Feedback and 0 on Departure Feedback. Combined with Part 1's findings of high unit cost (EUR 1,818) and extreme volatility, improving information-feedback workflows should be a priority — for high-unit-price customers, transparency is often as important a satisfaction driver as price.",
+      total: "The score distribution shows a clear pattern: 'BE stands alone at the top, EU and LGG show significant gaps.' It is recommended to incorporate this scoring framework into quarterly supplier reviews and tie it to freight settlement (e.g., score >=90: 100% settlement; 80-89: 98%; 60-79: 95%; <60: enter remediation period)."
+    }
+  }
+};
+
+// ====== Data Area ======
+const months = ["Jan 2026","Feb 2026","Mar 2026","Apr 2026"];
+const businessTypes = ["BE Linehaul","EU External order","LGG LH Self Business"];
+
+const operations = {
+  "BE Linehaul": { counts: [179,167,218,151], costs: [157350,157850,196710,137434.27] },
+  "EU External order": { counts: [43,52,65,57], costs: [44870,46160,69385,56676.82] },
+  "LGG LH Self Business": { counts: [25,28,49,19], costs: [45030,53680,88450,32802.39] }
+};
+
+const kpiMonthly = {
+  OnTimeArrival: { "BE Linehaul": [94.97,99.40,99.54,99.34], "EU External order": [93.02,96.15,90.77,87.72], "LGG LH Self Business": [100.00,96.43,95.92,94.74] },
+  DepartureOnTime: { "BE Linehaul": [98.32,99.40,100.00,100.00], "EU External order": [81.40,86.54,66.15,61.40], "LGG LH Self Business": [96.00,96.43,87.76,89.47] },
+  DeliveryOnTime: { "BE Linehaul": [98.32,98.80,100.00,98.68], "EU External order": [83.72,88.46,96.92,84.21], "LGG LH Self Business": [100.00,96.43,95.92,100.00] }
+};
+
+const kpiOverall = {
+  DepartureFeedback: { "BE Linehaul": 99.72, "EU External order": 84.33, "LGG LH Self Business": 84.30 },
+  DeliveryFeedback: { "BE Linehaul": 99.58, "EU External order": 96.31, "LGG LH Self Business": 90.08 }
+};
+
+// Scoring rules
+const RULE_TRANSPORT = [{min:98,score:100},{min:95,score:90},{min:90,score:80},{min:80,score:60},{min:0,score:0}];
+const RULE_INFO = [{min:99,score:100},{min:96,score:90},{min:90,score:80},{min:85,score:60},{min:0,score:0}];
+function calcScore(rate, rule) { for (const t of rule) { if (rate >= t.min) return t.score; } return 0; }
+
+function computeTotals() {
+  const totalCounts = months.map((_,i) => businessTypes.reduce((sum,bt) => sum + operations[bt].counts[i], 0));
+  const totalCosts = months.map((_,i) => businessTypes.reduce((sum,bt) => sum + operations[bt].costs[i], 0));
+  return { totalCounts, totalCosts };
+}
+function computeMoM(arr) { return arr.map((v,i) => i===0 ? null : ((v-arr[i-1])/arr[i-1]*100)); }
+function fmtEuro(val) { return 'EUR ' + val.toLocaleString('en-GB',{maximumFractionDigits:0}); }
+function fmtRate(v) {
+  const pct = v.toFixed(2)+'%';
+  if (v>=95) return '<span class="rate-cell bg-green">'+pct+'</span>';
+  if (v>=85) return '<span class="rate-cell bg-amber">'+pct+'</span>';
+  return '<span class="rate-cell bg-red">'+pct+'</span>';
+}
+function scoreBadge(v) { if(v>=90) return '<span class="rate-cell bg-green">'+v+' pts</span>'; if(v>=60) return '<span class="rate-cell bg-amber">'+v+' pts</span>'; return '<span class="rate-cell bg-red">'+v+' pts</span>'; }
+function scoreLabel(v) { if(v>=90) return 'Excellent'; if(v>=60) return 'Attention Needed'; return 'Critical'; }
+function scoreClass(v) { if(v>=90) return 'score-good'; if(v>=60) return 'score-warn'; return 'score-bad'; }
+function weightedOverallRate(key, isMonthly) {
+  let sum=0,cnt=0;
+  businessTypes.forEach(bt => {
+    const w = operations[bt].counts.reduce((a,b)=>a+b,0);
+    const v = isMonthly ? kpiMonthly[key][bt].reduce((a,b)=>a+b,0)/months.length : kpiOverall[key][bt];
+    sum += v*w; cnt += w;
+  });
+  return cnt>0 ? sum/cnt : 0;
+}
+function computeScores() {
+  const scoresMonthly = {};
+  ['OnTimeArrival','DepartureOnTime','DeliveryOnTime'].forEach(key => {
+    scoresMonthly[key] = {};
+    businessTypes.forEach(bt => { scoresMonthly[key][bt] = kpiMonthly[key][bt].map(v => calcScore(v, RULE_TRANSPORT)); });
+  });
+  const scoresOverall = { DepartureFeedback: {}, DeliveryFeedback: {} };
+  businessTypes.forEach(bt => {
+    scoresOverall.DepartureFeedback[bt] = calcScore(kpiOverall.DepartureFeedback[bt], RULE_INFO);
+    scoresOverall.DeliveryFeedback[bt] = calcScore(kpiOverall.DeliveryFeedback[bt], RULE_INFO);
+  });
+  const composite = {};
+  businessTypes.forEach(bt => {
+    let totalScore=0, totalWeight=0;
+    ['OnTimeArrival','DepartureOnTime','DeliveryOnTime'].forEach(key => {
+      const w = operations[bt].counts.reduce((a,b)=>a+b,0);
+      const avgScore = scoresMonthly[key][bt].reduce((a,b)=>a+b,0)/months.length;
+      totalScore += avgScore*w; totalWeight += w;
+    });
+    totalScore += scoresOverall.DepartureFeedback[bt]*operations[bt].counts.reduce((a,b)=>a+b,0);
+    totalScore += scoresOverall.DeliveryFeedback[bt]*operations[bt].counts.reduce((a,b)=>a+b,0);
+    totalWeight += operations[bt].counts.reduce((a,b)=>a+b,0)*2;
+    composite[bt] = totalWeight>0 ? Math.round(totalScore/totalWeight) : 0;
+  });
+  let allScore=0, allWeight=0;
+  businessTypes.forEach(bt => { const w=operations[bt].counts.reduce((a,b)=>a+b,0); allScore+=composite[bt]*w; allWeight+=w; });
+  composite.ALL = allWeight>0 ? Math.round(allScore/allWeight) : 0;
+  return { scoresMonthly, scoresOverall, composite };
+}
+</script>
+
+<div class="container">
+<header>
+<h1 id="rpt-title"></h1>
+<div class="meta" id="rpt-meta"></div>
+</header>
+
+<!-- ===================== I. Executive Dashboard ===================== -->
+<div class="section">
+<h2>I. Supplier Executive Dashboard</h2>
+<div class="insight" id="executive-summary"></div>
+<div class="scoreboard" id="scoreboard"></div>
+<div class="kpi-grid" id="kpi-overview"></div>
+</div>
+
+<!-- ===================== II. Operational Data Trend Analysis ===================== -->
+<div class="subsection-title">II. Operational Data Trend Analysis</div>
+
+<div class="section">
+<h2>Overall Trend: Monthly Cost and Volume Movement</h2>
+<div class="insight" id="p1-overall-insight"></div>
+<div class="chart-box"><canvas id="chartTotal"></canvas></div>
+</div>
+
+<div class="section">
+<h2>Segment-Level Trend Analysis</h2>
+<div id="project-analysis"></div>
+</div>
+
+<div class="section">
+<h2>Monthly Detail and MoM Changes</h2>
+<div id="monthly-detail-table"></div>
+<h3 style="margin-top:22px">Monthly Data Interpretation</h3>
+<div id="monthly-insights"></div>
+</div>
+
+<div class="section">
+<h2>Scale Assessment and Key Insights</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px" id="key-insights"></div>
+</div>
+
+<div class="section">
+<h2>MoM Change Summary (Volume)</h2>
+<div id="trend-summary-table"></div>
+</div>
+
+<!-- ===================== III. KPI Performance ===================== -->
+<div class="subsection-title">III. KPI Performance Analysis</div>
+
+<div class="section">
+<h2>KPI Overview and Key Findings</h2>
+<div class="insight" id="p2-overall-insight"></div>
+<div class="kpi-grid" id="p2-kpi-cards"></div>
+</div>
+
+<div id="kpi-indicator-sections"></div>
+
+<!-- ===================== IV. KPI Scoring Results ===================== -->
+<div class="subsection-title">IV. KPI Scoring Results</div>
+
+<div class="section">
+<h2>Scoring Rules Summary</h2>
+<div class="rule-box"><strong>Transport Fulfillment Category</strong> (Arrival / Departure / Delivery): &ge;98% = 100 pts, &lt;98% &amp; &ge;95% = 90 pts, &lt;95% &amp; &ge;90% = 80 pts, &lt;90% &amp; &ge;80% = 60 pts, &lt;80% = 0 pts.</div>
+<div class="rule-box"><strong>Information Feedback Category</strong> (Departure / Delivery Feedback): &ge;99% = 100 pts, &lt;99% &amp; &ge;96% = 90 pts, &lt;96% &amp; &ge;90% = 80 pts, &lt;90% &amp; &ge;85% = 60 pts, &lt;85% = 0 pts.</div>
+</div>
+
+<div class="section">
+<h2>Score Breakdown by Indicator</h2>
+<div id="score-detail-sections"></div>
+</div>
+
+<div class="section">
+<h2>Composite Score Summary</h2>
+<div class="chart-box"><canvas id="chartOverallScore"></canvas></div>
+<div class="scoreboard" id="composite-score-cards"></div>
+</div>
+
+<!-- ===================== V. Integrated Assessment & Recommendations ===================== -->
+<div class="subsection-title">V. Integrated Assessment & Recommendations</div>
+
+<div class="section">
+<h2>Integrated Assessment</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px">
+  <div class="insight insight-green" id="assess-be"></div>
+  <div class="insight insight-red" id="assess-eu"></div>
+  <div class="insight insight-amber" id="assess-lgg"></div>
+  <div class="insight" id="assess-total"></div>
+</div>
+</div>
+
+<div class="section">
+<h2>Action Priority Recommendations</h2>
+<div class="insight insight-red"><strong>P0 — Immediate Action:</strong> EU External Order's departure on-time rate (61.4%) and departure feedback rate (84.3%) are in the danger zone. Launch an immediate operational audit and pause EU volume expansion until service quality recovers above 85%.</div>
+<div class="insight insight-amber"><strong>P1 — Short-term Improvement (1-2 months):</strong> LGG LH Self Business's information feedback rates (84.3% / 90.1%) need mandatory SLA enforcement. Simultaneously evaluate LGG's ROI given its high unit cost (EUR 1,818) and extreme volatility.</div>
+<div class="insight insight-green"><strong>P2 — Medium-term Optimization (3-6 months):</strong> Systematize BE Linehaul's dispatch workflows, information systems, and driver management practices for replication to EU and LGG. Establish a monthly rolling forecast mechanism to reduce +/-30% capacity swings.</div>
+<div class="insight"><strong>P3 — Strategic Decision (H2 Procurement Negotiations):</strong> Q1's M-shaped fluctuation confirms the March peak was a demand pulse, not structural growth. H2 capacity procurement should adopt a 'base volume + flexible pool' pricing model rather than locking capacity to March peak levels.</div>
+</div>
+
+</div>
+
+<!-- ===================== Editor Panel ===================== -->
+<div class="panel" id="editorPanel">
+  <h2>Content Editor — Click "Apply Changes" to preview, then "Download Report" to save</h2>
+  <div class="editor-section" style="margin-bottom:14px">
+    <div class="field"><label>Report Title</label><input type="text" id="edit-reportTitle"></div>
+    <div class="field"><label>Report Subtitle</label><input type="text" id="edit-reportMeta"></div>
+    <div class="field"><label>Executive Summary</label><textarea id="edit-execSummary"></textarea></div>
+  </div>
+  <h2 style="font-size:14px;margin-bottom:12px">Operational Data — Overall Insights</h2>
+  <div class="editor-grid">
+    <div class="editor-section"><div class="field"><label>Overall Trend Insight</label><textarea id="edit-p1-overall"></textarea></div></div>
+    <div class="editor-section"><div class="field"><label>BE Segment Insight</label><textarea id="edit-p1-be"></textarea></div></div>
+    <div class="editor-section"><div class="field"><label>EU Segment Insight</label><textarea id="edit-p1-eu"></textarea></div></div>
+    <div class="editor-section"><div class="field"><label>LGG Segment Insight</label><textarea id="edit-p1-lgg"></textarea></div></div>
+  </div>
+  <h2 style="font-size:14px;margin:14px 0 12px">KPI Analysis — Indicator Key Findings</h2>
+  <div class="editor-grid">
+    <div class="editor-section"><div class="field"><label>Indicator 1 Key Finding</label><textarea id="edit-p2-i1"></textarea></div></div>
+    <div class="editor-section"><div class="field"><label>Indicator 2 Key Finding</label><textarea id="edit-p2-i2"></textarea></div></div>
+    <div class="editor-section"><div class="field"><label>Indicator 3 Key Finding</label><textarea id="edit-p2-i3"></textarea></div></div>
+    <div class="editor-section"><div class="field"><label>Indicator 4 Key Finding</label><textarea id="edit-p2-i4"></textarea></div></div>
+    <div class="editor-section"><div class="field"><label>Indicator 5 Key Finding</label><textarea id="edit-p2-i5"></textarea></div></div>
+  </div>
+  <h2 style="font-size:14px;margin:14px 0 12px">Integrated Assessment</h2>
+  <div class="editor-grid">
+    <div class="editor-section"><div class="field"><label>BE Assessment</label><textarea id="edit-assess-be"></textarea></div><div class="field"><label>EU Assessment</label><textarea id="edit-assess-eu"></textarea></div></div>
+    <div class="editor-section"><div class="field"><label>LGG Assessment</label><textarea id="edit-assess-lgg"></textarea></div><div class="field"><label>Overall Conclusion</label><textarea id="edit-assess-total"></textarea></div></div>
+  </div>
+</div>
+
+<script>
+const C = window.REPORT_CONFIG;
+const { totalCounts, totalCosts } = computeTotals();
+const totalBookings = totalCounts.reduce((a,b)=>a+b,0);
+const totalCost = totalCosts.reduce((a,b)=>a+b,0);
+const avgCost = totalCost / totalBookings;
+const S = computeScores();
+
+function renderReport() {
+  document.getElementById('rpt-title').textContent = C.reportTitle;
+  document.getElementById('rpt-meta').textContent = C.reportMeta;
+  document.getElementById('executive-summary').innerHTML = '<strong>Executive Summary:</strong> ' + C.executiveSummary;
+
+  // Scoreboard
+  const sb = document.getElementById('scoreboard');
+  sb.innerHTML =
+    '<div class="score-card-big"><div class="label">Composite Score</div><div class="value ' + scoreClass(S.composite.ALL) + '">' + S.composite.ALL + '</div><div class="sub">5 KPIs Weighted Average</div></div>' +
+    '<div class="score-card-big"><div class="label">BE Linehaul</div><div class="value ' + scoreClass(S.composite['BE Linehaul']) + '">' + S.composite['BE Linehaul'] + '</div><div class="sub">Composite Score</div></div>' +
+    '<div class="score-card-big"><div class="label">EU External</div><div class="value ' + scoreClass(S.composite['EU External order']) + '">' + S.composite['EU External order'] + '</div><div class="sub">Composite Score</div></div>' +
+    '<div class="score-card-big"><div class="label">LGG Self</div><div class="value ' + scoreClass(S.composite['LGG LH Self Business']) + '">' + S.composite['LGG LH Self Business'] + '</div><div class="sub">Composite Score</div></div>';
+
+  // KPI overview
+  const kpiOv = document.getElementById('kpi-overview');
+  kpiOv.innerHTML =
+    '<div class="kpi-card"><div class="label">Total Bookings</div><div class="value">' + totalBookings.toLocaleString() + '</div><div class="sub">Jan–Apr</div></div>' +
+    '<div class="kpi-card"><div class="label">Total Cost</div><div class="value">' + (totalCost/1000).toFixed(1) + 'K</div><div class="sub">EUR</div></div>' +
+    '<div class="kpi-card"><div class="label">Avg Cost / Booking</div><div class="value">' + Math.round(avgCost) + '</div><div class="sub">EUR</div></div>' +
+    '<div class="kpi-card"><div class="label">On-time Arrival</div><div class="value rate-good">' + weightedOverallRate('OnTimeArrival',true).toFixed(1) + '%</div></div>' +
+    '<div class="kpi-card"><div class="label">Departure On-time</div><div class="value rate-warn">' + weightedOverallRate('DepartureOnTime',true).toFixed(1) + '%</div></div>' +
+    '<div class="kpi-card"><div class="label">Delivery On-time</div><div class="value rate-good">' + weightedOverallRate('DeliveryOnTime',true).toFixed(1) + '%</div></div>';
+
+  // Part 1
+  document.getElementById('p1-overall-insight').innerHTML = '<strong>Key Finding:</strong> ' + C.part1.overallInsight;
+
+  // Project analysis
+  const projContainer = document.getElementById('project-analysis');
+  projContainer.innerHTML = '';
+  const projKeys = ['be','eu','lgg'];
+  const projNames = businessTypes;
+  const projColors = ['#2563EB','#059669','#D97706'];
+  projKeys.forEach((key, idx) => {
+    const name = projNames[idx];
+    const insight = C.part1.projectInsights[key];
+    const div = document.createElement('div');
+    div.className = 'section'; div.style.marginBottom = '14px';
+    div.innerHTML = '<h3><span class="badge ' + (idx===0?'badge-blue':(idx===1?'badge-green':'badge-amber')) + '">' + name.split(' ')[0] + '</span> ' + name + '</h3>' +
+      '<div class="insight">' + insight + '</div>' +
+      '<div class="chart-box-small"><canvas id="chart_' + key + '"></canvas></div>';
+    projContainer.appendChild(div);
+  });
+
+  // Monthly detail table
+  const momTotal = computeMoM(totalCounts);
+  const tableContainer = document.getElementById('monthly-detail-table');
+  let tableHTML = '<table><thead><tr><th>Month</th>';
+  businessTypes.forEach(bt => tableHTML += '<th class="text-right">' + bt.split(' ')[0] + ' Bookings</th><th class="text-right">Cost</th><th class="text-right">MoM</th>');
+  tableHTML += '<th class="text-right">Total Bookings</th><th class="text-right">Total Cost</th><th class="text-right">Total MoM</th></tr></thead><tbody>';
+  months.forEach((m, i) => {
+    tableHTML += '<tr><td><strong>' + m + '</strong></td>';
+    businessTypes.forEach(bt => {
+      const cnt = operations[bt].counts[i];
+      const cst = operations[bt].costs[i];
+      const arr = operations[bt].counts;
+      const mom = i===0 ? '—' : ((cnt-arr[i-1])/arr[i-1]*100).toFixed(1)+'%';
+      const momClass = i===0 ? 'trend-neutral' : (cnt>=arr[i-1]?'positive':'negative');
+      tableHTML += '<td class="text-right">'+cnt+'</td><td class="text-right">'+(cst/1000).toFixed(1)+'K</td><td class="text-right mom-cell '+momClass+'">'+mom+'</td>';
+    });
+    const momT = momTotal[i]===null ? '—' : momTotal[i].toFixed(1)+'%';
+    const momTClass = momTotal[i]===null ? 'trend-neutral' : (momTotal[i]>=0?'positive':'negative');
+    tableHTML += '<td class="text-right"><strong>'+totalCounts[i]+'</strong></td><td class="text-right"><strong>'+(totalCosts[i]/1000).toFixed(1)+'K</strong></td><td class="text-right mom-cell '+momTClass+'">'+momT+'</td></tr>';
+  });
+  tableHTML += '</tbody></table>';
+  tableContainer.innerHTML = tableHTML;
+
+  // Monthly insights
+  const miContainer = document.getElementById('monthly-insights');
+  miContainer.innerHTML = '';
+  C.part1.monthlyInsights.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'insight ' + item.className;
+    div.innerHTML = '<strong>' + item.title + '</strong>' + item.text;
+    miContainer.appendChild(div);
+  });
+
+  // Key insights
+  const kiContainer = document.getElementById('key-insights');
+  kiContainer.innerHTML = '';
+  C.part1.keyInsights.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'insight ' + item.className;
+    div.innerHTML = '<strong>' + item.title + '</strong>' + item.text;
+    kiContainer.appendChild(div);
+  });
+
+  // Trend summary
+  const tsContainer = document.getElementById('trend-summary-table');
+  let tsHTML = '<table><thead><tr><th>Segment</th>';
+  for (let i=1; i<months.length; i++) tsHTML += '<th class="text-right">' + months[i-1].split(' ')[0] + ' → ' + months[i].split(' ')[0] + '</th>';
+  tsHTML += '<th class="text-right">Trend</th></tr></thead><tbody>';
+  businessTypes.concat(['Total']).forEach((bt, bti) => {
+    const arr = bt==='Total' ? totalCounts : operations[bt].counts;
+    const key = bt==='Total'?'total':(bt.startsWith('BE')?'be':(bt.startsWith('EU')?'eu':'lgg'));
+    tsHTML += '<tr><td><strong>'+bt+'</strong></td>';
+    for (let i=1; i<arr.length; i++) {
+      const mom = ((arr[i]-arr[i-1])/arr[i-1]*100).toFixed(1)+'%';
+      tsHTML += '<td class="text-right ' + (arr[i]>=arr[i-1]?'positive':'negative') + '">'+mom+'</td>';
+    }
+    tsHTML += '<td class="text-right">'+C.part1.trendSummary[key]+'</td></tr>';
+  });
+  tsHTML += '</tbody></table>';
+  tsContainer.innerHTML = tsHTML;
+
+  // Part 2
+  document.getElementById('p2-overall-insight').innerHTML = '<strong>Key Finding:</strong> ' + C.part2.overallInsight;
+
+  const p2cards = document.getElementById('p2-kpi-cards');
+  p2cards.innerHTML =
+    '<div class="kpi-card"><div class="label">On-time Arrival</div><div class="value rate-good">' + weightedOverallRate('OnTimeArrival',true).toFixed(1) + '%</div><div class="sub">Arrival rate</div></div>' +
+    '<div class="kpi-card"><div class="label">Departure On-time</div><div class="value rate-warn">' + weightedOverallRate('DepartureOnTime',true).toFixed(1) + '%</div><div class="sub">Departure rate</div></div>' +
+    '<div class="kpi-card"><div class="label">Departure Feedback</div><div class="value rate-warn">' + weightedOverallRate('DepartureFeedback',false).toFixed(1) + '%</div><div class="sub">Feedback rate</div></div>' +
+    '<div class="kpi-card"><div class="label">Delivery On-time</div><div class="value rate-good">' + weightedOverallRate('DeliveryOnTime',true).toFixed(1) + '%</div><div class="sub">Delivery rate</div></div>' +
+    '<div class="kpi-card"><div class="label">Delivery Feedback</div><div class="value rate-good">' + weightedOverallRate('DeliveryFeedback',false).toFixed(1) + '%</div><div class="sub">Feedback rate</div></div>';
+
+  // KPI indicator sections
+  const kpiContainer = document.getElementById('kpi-indicator-sections');
+  kpiContainer.innerHTML = '';
+  const monthlyKeys = ['OnTimeArrival','DepartureOnTime','DeliveryOnTime'];
+  const chartIds = ['chartOTA','chartOTD','chartOTDel'];
+  const indConfig = C.part2.indicatorInsights.slice(0,3);
+
+  [0,1,2].forEach(idx => {
+    const key = monthlyKeys[idx];
+    const ind = indConfig[idx];
+    const d = kpiMonthly[key];
+    const section = document.createElement('div');
+    section.className = 'section';
+    section.innerHTML = '<h2>' + ind.title + '</h2>' +
+      '<div class="insight">' + ind.insight + '</div>' +
+      '<div class="chart-box"><canvas id="' + chartIds[idx] + '"></canvas></div>' +
+      '<h3>Monthly Performance Detail</h3>' +
+      '<table><thead><tr><th class="text-left">Month</th><th>ALL</th><th>BE Linehaul</th><th>EU External</th><th>LGG Self</th></tr></thead><tbody>' +
+      months.map((m,i) => {
+        let sum=0, wsum=0;
+        businessTypes.forEach(bt => { const w=operations[bt].counts[i]; sum+=d[bt][i]*w; wsum+=w; });
+        const allV = wsum>0?sum/wsum:0;
+        return '<tr><td class="text-left"><strong>'+m+'</strong></td><td>'+fmtRate(allV)+'</td><td>'+fmtRate(d[businessTypes[0]][i])+'</td><td>'+fmtRate(d[businessTypes[1]][i])+'</td><td>'+fmtRate(d[businessTypes[2]][i])+'</td></tr>';
+      }).join('') +
+      '<tr style="background:#f8fafc;font-weight:700"><td class="text-left">Overall (Jan–Apr)</td><td>'+fmtRate(weightedOverallRate(key,true))+'</td><td>'+fmtRate(d[businessTypes[0]].reduce((a,b)=>a+b,0)/months.length)+'</td><td>'+fmtRate(d[businessTypes[1]].reduce((a,b)=>a+b,0)/months.length)+'</td><td>'+fmtRate(d[businessTypes[2]].reduce((a,b)=>a+b,0)/months.length)+'</td></tr>' +
+      '</tbody></table>' +
+      '<div class="insight insight-amber"><strong>Key Finding:</strong> ' + ind.keyFinding + '</div>';
+    kpiContainer.appendChild(section);
+  });
+
+  // Feedback sections
+  [3,4].forEach(idx => {
+    const ind = C.part2.indicatorInsights[idx];
+    const key = idx===3?'DepartureFeedback':'DeliveryFeedback';
+    const d = kpiOverall[key];
+    const section = document.createElement('div');
+    section.className = 'section';
+    section.innerHTML = '<h2>' + ind.title + '</h2>' +
+      '<div class="insight">' + ind.insight + '</div>' +
+      '<table><thead><tr><th class="text-left">Business Type</th><th>Overall Rate</th><th>Rating</th></tr></thead><tbody>' +
+      businessTypes.map(bt => '<tr><td class="text-left"><strong>'+bt+'</strong></td><td>'+fmtRate(d[bt])+'</td><td>'+(d[bt]>=95?'<span class="rate-cell bg-green">Excellent</span>':(d[bt]>=85?'<span class="rate-cell bg-amber">Attention</span>':'<span class="rate-cell bg-red">Critical</span>'))+'</td></tr>').join('') +
+      '<tr style="background:#f8fafc;font-weight:700"><td class="text-left">Weighted Average</td><td>'+fmtRate(weightedOverallRate(key,false))+'</td><td></td></tr>' +
+      '</tbody></table>' +
+      '<div class="chart-box-small"><canvas id="chartFB'+idx+'"></canvas></div>' +
+      '<div class="insight insight-amber"><strong>Key Finding:</strong> ' + ind.keyFinding + '</div>';
+    kpiContainer.appendChild(section);
+  });
+
+  // Part 3 score sections
+  const scoreContainer = document.getElementById('score-detail-sections');
+  scoreContainer.innerHTML = '';
+  const scoreMonthlyKeys = ['OnTimeArrival','DepartureOnTime','DeliveryOnTime'];
+  const scoreTitles = ['On-time Arrival Score','Departure On-time Score','Delivery On-time Score'];
+  [0,1,2].forEach(idx => {
+    const key = scoreMonthlyKeys[idx];
+    const scores = S.scoresMonthly[key];
+    const rates = kpiMonthly[key];
+    const div = document.createElement('div');
+    div.style.marginBottom = '28px';
+    div.innerHTML = '<h3>' + scoreTitles[idx] + '</h3>' +
+      '<table><thead><tr><th class="text-left">Month</th><th>ALL</th><th>BE Linehaul</th><th>EU External</th><th>LGG Self</th></tr></thead><tbody>' +
+      months.map((m,i) => {
+        let sum=0, wsum=0;
+        businessTypes.forEach(bt => { const w=operations[bt].counts[i]; sum+=scores[bt][i]*w; wsum+=w; });
+        const allS = wsum>0?Math.round(sum/wsum):0;
+        return '<tr><td class="text-left"><strong>'+m+'</strong></td><td>'+scoreBadge(allS)+'</td><td>'+scoreBadge(scores[businessTypes[0]][i])+' <span style="color:#64748b;font-size:11px">('+rates[businessTypes[0]][i].toFixed(2)+'%)</span></td><td>'+scoreBadge(scores[businessTypes[1]][i])+' <span style="color:#64748b;font-size:11px">('+rates[businessTypes[1]][i].toFixed(2)+'%)</span></td><td>'+scoreBadge(scores[businessTypes[2]][i])+' <span style="color:#64748b;font-size:11px">('+rates[businessTypes[2]][i].toFixed(2)+'%)</span></td></tr>';
+      }).join('') +
+      '</tbody></table>';
+    scoreContainer.appendChild(div);
+  });
+
+  // Feedback scores
+  [3,4].forEach(idx => {
+    const key = idx===3?'DepartureFeedback':'DeliveryFeedback';
+    const title = idx===3?'Departure Feedback Score':'Delivery Feedback Score';
+    const rates = kpiOverall[key];
+    const scores = S.scoresOverall[key];
+    const div = document.createElement('div');
+    div.style.marginBottom = '28px';
+    div.innerHTML = '<h3>' + title + '</h3>' +
+      '<table><thead><tr><th class="text-left">Business Type</th><th>Base Rate</th><th>Score</th><th>Rating</th></tr></thead><tbody>' +
+      businessTypes.map(bt => '<tr><td class="text-left"><strong>'+bt+'</strong></td><td>'+rates[bt].toFixed(2)+'%</td><td>'+scoreBadge(scores[bt])+'</td><td>'+scoreLabel(scores[bt])+'</td></tr>').join('') +
+      '</tbody></table>';
+    scoreContainer.appendChild(div);
+  });
+
+  // Composite score cards
+  const compCards = document.getElementById('composite-score-cards');
+  compCards.innerHTML = '';
+  businessTypes.forEach(bt => {
+    const score = S.composite[bt];
+    compCards.innerHTML += '<div class="score-card-big"><div class="label">' + bt + '</div><div class="value ' + scoreClass(score) + '">' + score + '</div><div class="sub">5 KPIs Weighted Average — ' + scoreLabel(score) + '</div></div>';
+  });
+  compCards.innerHTML += '<div class="score-card-big"><div class="label">Overall Weighted Average</div><div class="value ' + scoreClass(S.composite.ALL) + '">' + S.composite.ALL + '</div><div class="sub">Weighted by Booking Volume — ' + scoreLabel(S.composite.ALL) + '</div></div>';
+
+  // Assessments
+  document.getElementById('assess-be').innerHTML = '<strong>BE Linehaul:</strong> ' + C.part3.assessment.be;
+  document.getElementById('assess-eu').innerHTML = '<strong>EU External Order:</strong> ' + C.part3.assessment.eu;
+  document.getElementById('assess-lgg').innerHTML = '<strong>LGG LH Self Business:</strong> ' + C.part3.assessment.lgg;
+  document.getElementById('assess-total').innerHTML = '<strong>Overall Conclusion:</strong> ' + C.part3.assessment.total;
+}
+
+renderReport();
+
+// ===================== Charts =====================
+let charts = {};
+function initCharts() {
+  Object.values(charts).forEach(c => c.destroy());
+  charts = {};
+  const colors = ['#0f172a','#2563EB','#059669','#D97706'];
+
+  charts.total = new Chart(document.getElementById('chartTotal'), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'Total Cost (EUR)', data: totalCosts, backgroundColor: 'rgba(37,99,235,0.75)', borderColor: '#2563EB', borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
+        { label: 'Total Bookings', data: totalCounts, type: 'line', borderColor: '#0f172a', backgroundColor: '#0f172a', borderWidth: 2.5, pointRadius: 5, pointBackgroundColor: '#fff', pointBorderWidth: 2.5, yAxisID: 'y1', tension: 0.35 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'top', labels: { usePointStyle: true, font: { size: 12, weight: '600' } } },
+        tooltip: { backgroundColor: '#0f172a', padding: 12, cornerRadius: 8, callbacks: { label: function(ctx) { let val=ctx.parsed.y; if(ctx.dataset.label.includes('Cost')) return ctx.dataset.label+': '+fmtEuro(val); return ctx.dataset.label+': '+val; } } }
+      },
+      scales: {
+        y: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Cost (EUR)', font: { size: 12, weight: '600' } }, grid: { color: '#f1f5f9' }, ticks: { callback: function(v){ return fmtEuro(v); } } },
+        y1: { type: 'linear', display: true, position: 'right', title: { display: true, text: 'Bookings', font: { size: 12, weight: '600' } }, grid: { drawOnChartArea: false }, min: 0 },
+        x: { grid: { display: false }, ticks: { font: { size: 12 } } }
+      }
+    }
+  });
+
+  businessTypes.forEach((bt, idx) => {
+    const key = ['be','eu','lgg'][idx];
+    charts[key] = new Chart(document.getElementById('chart_'+key), {
+      type: 'bar',
+      data: {
+        labels: months,
+        datasets: [
+          { label: 'Cost (EUR)', data: operations[bt].costs, backgroundColor: colors[idx+1], borderColor: colors[idx+1], borderWidth: 1, borderRadius: 4, yAxisID: 'y' },
+          { label: 'Bookings', data: operations[bt].counts, type: 'line', borderColor: '#0f172a', backgroundColor: '#0f172a', borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderWidth: 2, yAxisID: 'y1', tension: 0.35 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { position: 'top', labels: { usePointStyle: true, font: { size: 11, weight: '600' } } },
+          tooltip: { backgroundColor: '#0f172a', padding: 10, cornerRadius: 6, callbacks: { label: function(ctx) { let val=ctx.parsed.y; if(ctx.dataset.label.includes('Cost')) return ctx.dataset.label+': '+fmtEuro(val); return ctx.dataset.label+': '+val; } } }
+        },
+        scales: {
+          y: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Cost (EUR)', font: { size: 11, weight: '600' } }, grid: { color: '#f1f5f9' }, ticks: { callback: function(v){ return fmtEuro(v); } } },
+          y1: { type: 'linear', display: true, position: 'right', title: { display: true, text: 'Bookings', font: { size: 11, weight: '600' } }, grid: { drawOnChartArea: false }, min: 0 },
+          x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+  });
+
+  const monthlyKeys = ['OnTimeArrival','DepartureOnTime','DeliveryOnTime'];
+  const chartIds = ['chartOTA','chartOTD','chartOTDel'];
+  monthlyKeys.forEach((key, idx) => {
+    const d = kpiMonthly[key];
+    const datasets = businessTypes.map((bt, bti) => ({
+      label: bt.split(' ')[0], data: d[bt], borderColor: colors[bti+1], backgroundColor: colors[bti+1],
+      borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderWidth: 2, tension: 0.35
+    }));
+    const allData = months.map((_,i) => {
+      let sum=0, cnt=0;
+      businessTypes.forEach(bt => { const w=operations[bt].counts[i]; sum+=d[bt][i]*w; cnt+=w; });
+      return cnt>0?sum/cnt:0;
+    });
+    datasets.unshift({ label: 'ALL', data: allData, borderColor: colors[0], backgroundColor: colors[0], borderWidth: 2.5, pointRadius: 5, pointBackgroundColor: '#fff', pointBorderWidth: 2.5, tension: 0.35 });
+    charts[chartIds[idx]] = new Chart(document.getElementById(chartIds[idx]), {
+      type: 'line',
+      data: { labels: months, datasets: datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { position: 'top', labels: { usePointStyle: true, font: { size: 12, weight: '600' } } },
+          tooltip: { backgroundColor: '#0f172a', padding: 12, cornerRadius: 8, callbacks: { label: function(ctx) { return ctx.dataset.label+': '+ctx.parsed.y.toFixed(2)+'%'; } } }
+        },
+        scales: {
+          y: { min: 50, max: 105, title: { display: true, text: 'Rate (%)', font: { size: 12, weight: '600' } }, grid: { color: '#f1f5f9' } },
+          x: { grid: { display: false }, ticks: { font: { size: 12 } } }
+        }
+      }
+    });
+  });
+
+  [4,5].forEach(idx => {
+    const key = idx===4?'DepartureFeedback':'DeliveryFeedback';
+    const d = kpiOverall[key];
+    charts['fb'+idx] = new Chart(document.getElementById('chartFB'+idx), {
+      type: 'bar',
+      data: {
+        labels: businessTypes.map(bt => bt.split(' ')[0]),
+        datasets: [{ label: 'Rate (%)', data: businessTypes.map(bt => d[bt]), backgroundColor: colors.slice(1), borderRadius: 4, borderWidth: 1 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(ctx) { return ctx.parsed.y.toFixed(2)+'%'; } } } },
+        scales: { y: { min: 0, max: 105, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+      }
+    });
+  });
+
+  const labels = ['Arrival','Departure','Delivery','Dep FB','Del FB'];
+  const scoreDatasets = businessTypes.map((bt, idx) => ({
+    label: bt.split(' ')[0],
+    data: [
+      S.scoresMonthly.OnTimeArrival[bt].reduce((a,b)=>a+b,0)/months.length,
+      S.scoresMonthly.DepartureOnTime[bt].reduce((a,b)=>a+b,0)/months.length,
+      S.scoresMonthly.DeliveryOnTime[bt].reduce((a,b)=>a+b,0)/months.length,
+      S.scoresOverall.DepartureFeedback[bt],
+      S.scoresOverall.DeliveryFeedback[bt]
+    ],
+    backgroundColor: colors[idx+1], borderRadius: 4
+  }));
+  charts.overallScore = new Chart(document.getElementById('chartOverallScore'), {
+    type: 'bar',
+    data: { labels: labels, datasets: scoreDatasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { usePointStyle: true, font: { size: 12, weight: '600' } } },
+        tooltip: { callbacks: { label: function(ctx) { return ctx.dataset.label+': '+ctx.parsed.y.toFixed(0)+' pts'; } } } },
+      scales: { y: { min: 0, max: 110, title: { display: true, text: 'Score' }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+    }
+  });
+}
+
+initCharts();
+
+// ===================== Editor =====================
+let editorOpen = false;
+function fillEditor() {
+  document.getElementById('edit-reportTitle').value = C.reportTitle;
+  document.getElementById('edit-reportMeta').value = C.reportMeta;
+  document.getElementById('edit-execSummary').value = C.executiveSummary;
+  document.getElementById('edit-p1-overall').value = C.part1.overallInsight;
+  document.getElementById('edit-p1-be').value = C.part1.projectInsights.be;
+  document.getElementById('edit-p1-eu').value = C.part1.projectInsights.eu;
+  document.getElementById('edit-p1-lgg').value = C.part1.projectInsights.lgg;
+  C.part2.indicatorInsights.forEach((ind,i) => {
+    document.getElementById('edit-p2-i'+(i+1)).value = ind.keyFinding;
+  });
+  document.getElementById('edit-assess-be').value = C.part3.assessment.be;
+  document.getElementById('edit-assess-eu').value = C.part3.assessment.eu;
+  document.getElementById('edit-assess-lgg').value = C.part3.assessment.lgg;
+  document.getElementById('edit-assess-total').value = C.part3.assessment.total;
+}
+function toggleEditor() {
+  editorOpen = !editorOpen;
+  const panel = document.getElementById('editorPanel');
+  const btn = document.getElementById('btnToggleEditor');
+  const applyBtn = document.getElementById('btnApply');
+  if (editorOpen) {
+    panel.classList.add('active'); btn.textContent = 'Close Editor';
+    applyBtn.style.display = 'inline-block'; fillEditor();
+    document.body.classList.add('has-editor-bar');
+  } else {
+    panel.classList.remove('active'); btn.textContent = 'Open Editor';
+    applyBtn.style.display = 'none';
+  }
+}
+function applyChanges() {
+  C.reportTitle = document.getElementById('edit-reportTitle').value;
+  C.reportMeta = document.getElementById('edit-reportMeta').value;
+  C.executiveSummary = document.getElementById('edit-execSummary').value;
+  C.part1.overallInsight = document.getElementById('edit-p1-overall').value;
+  C.part1.projectInsights.be = document.getElementById('edit-p1-be').value;
+  C.part1.projectInsights.eu = document.getElementById('edit-p1-eu').value;
+  C.part1.projectInsights.lgg = document.getElementById('edit-p1-lgg').value;
+  C.part2.indicatorInsights.forEach((ind,i) => {
+    ind.keyFinding = document.getElementById('edit-p2-i'+(i+1)).value;
+  });
+  C.part3.assessment.be = document.getElementById('edit-assess-be').value;
+  C.part3.assessment.eu = document.getElementById('edit-assess-eu').value;
+  C.part3.assessment.lgg = document.getElementById('edit-assess-lgg').value;
+  C.part3.assessment.total = document.getElementById('edit-assess-total').value;
+  renderReport(); alert('Changes applied!');
+}
+function downloadReport() {
+  let html = document.documentElement.outerHTML;
+  const configStart = html.indexOf('window.REPORT_CONFIG = {');
+  const configEnd = html.indexOf('};', configStart) + 2;
+  if (configStart === -1) { alert('Unable to locate config area'); return; }
+  const newConfig = 'window.REPORT_CONFIG = ' + JSON.stringify(C, null, 2) + ';';
+  html = html.substring(0, configStart) + newConfig + html.substring(configEnd);
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'Linktis_Part5_English_Report.html';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
